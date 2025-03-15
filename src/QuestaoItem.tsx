@@ -1,4 +1,4 @@
-import { useReducer } from "react";
+import { useReducer, useState } from "react";
 import "./QuestaoItem.css";
 import { questaoInterface } from "./QuestaoLista";
 
@@ -23,7 +23,7 @@ function reducer(estado: Estado, action: Action): Estado {
     default:
       return estado;
     case "setResposta":
-      return { ...estado, resposta: action.texto , salvo: action.salvo };
+      return { ...estado, resposta: action.texto, salvo: action.salvo };
     case "bloquear":
       return { ...estado, bloqueado: true };
     case "editar":
@@ -37,17 +37,19 @@ function reducer(estado: Estado, action: Action): Estado {
 
 export default function QuestaoItem({ pergunta, exemplos }: questaoInterface) {
   const [estado, dispatch] = useReducer(reducer, estadoInicial);
+  const [erro, setErro] = useState<string>('');
 
   const validaResposta = () => {
     if (estado.resposta === "") {
-      alert("Campo de resposta vazio.");
+      setErro("Campo de resposta vazio.");
     } else {
+      setErro("");
       dispatch({ type: 'bloquear' });
     }
-  }
+  };
 
   return (
-    <>
+    <div className="questao-container">
       <div className="pergunta">{pergunta}</div>
       <div className="exemplo">Ex: {exemplos}</div>
       <div className="campo_resposta">
@@ -60,11 +62,14 @@ export default function QuestaoItem({ pergunta, exemplos }: questaoInterface) {
           }
           disabled={estado.bloqueado}
         />
-        <button type="submit" onClick={validaResposta}>Enviar</button>
-        <button type="button" onClick={() => dispatch({ type: 'editar' })}>Editar</button>
-        <button type="button" onClick={() => dispatch({ type: 'limpa' })}>Limpa</button>
-        <button type="button" onClick={() => dispatch({ type: 'desfazer' })}>Desfazer</button>
+        <div className="botoes-container">
+          <button type="submit" onClick={validaResposta}>Enviar</button>
+          <button type="button" onClick={() => dispatch({ type: 'editar' })}>Editar</button>
+          <button type="button" onClick={() => dispatch({ type: 'limpa' })}>Limpar</button>
+          <button type="button" onClick={() => dispatch({ type: 'desfazer' })}>Desfazer</button>
+        </div>
       </div>
-    </>
+      {erro && <p className="mensagem-erro">{erro}</p>}
+    </div>
   );
 }
